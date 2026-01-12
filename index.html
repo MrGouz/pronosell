@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Pronosell – Défiez-moi</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4fff6;
+  color: #111;
+
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+header {
+  background: #0a8f3c;
+  color: white;
+  padding: 20px 15px;
+}
+
+.header-content {
+  max-width: 1200px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+header h1 {
+  margin: 0;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-left: 15px;
+  font-weight: bold;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+/* LAYOUT PRINCIPAL */
+.main-layout {
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 25px;
+  align-items: start;
+  flex: 1;
+}
+
+/* COLONNE GAUCHE */
+.rules {
+  background: white;
+  border-left: 6px solid #0a8f3c;
+  padding: 15px;
+  position: sticky;
+  top: 20px;
+}
+
+.rules-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.rules h3 {
+  margin: 0;
+}
+
+.rules-content {
+  display: none;
+  margin-top: 10px;
+}
+
+.toggle-btn {
+  background: transparent;
+  border: 1px solid #0a8f3c;
+  color: #0a8f3c;
+  font-size: 13px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.toggle-btn:hover {
+  background: #0a8f3c;
+  color: white;
+}
+
+.rules-block {
+  margin-bottom: 20px;
+}
+
+.extra-info {
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.extra-info p {
+  margin: 6px 0;
+}
+
+/* PRONOSTICS */
+.pronos-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+@media (min-width: 900px) {
+  .pronos-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.prono {
+  background: #e9f6ef;
+  border: 1px solid #ddd;
+  border-left: 6px solid #0a8f3c;
+  padding: 20px;
+}
+
+.prono h3 {
+  margin-top: 0;
+  color: #0a8f3c;
+}
+
+input[type="number"],
+input[type="email"],
+input[type="tel"] {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  margin-bottom: 10px;
+}
+
+/* 🔴 BOUTON PARTICIPER (ROUGE) */
+button {
+  background: #b71313;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  cursor: pointer;
+  font-size: 15px;
+  margin-right: 5px;
+}
+
+button:hover {
+  background: #8f0f0f;
+}
+
+/* 🟢 BOUTON J'AI PAYÉ */
+.btn-paid {
+  background: #0a8f3c;
+}
+
+.btn-paid:hover {
+  background: #06682c;
+}
+
+.result {
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+/* FOOTER */
+footer {
+  text-align: center;
+  font-size: 13px;
+  color: #555;
+  padding: 20px;
+  background: white;
+}
+/* FOOTER AMÉLIORÉ */
+.footer-content {
+  max-width: 1200px;
+  margin: auto;
+  line-height: 1.6;
+}
+
+.footer-title {
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.footer-links a {
+  color: #0a8f3c;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+}
+
+/* ERREURS FORMULAIRE */
+.error {
+  color: #b71313;
+  font-size: 12px;
+  margin-top: -6px;
+  margin-bottom: 8px;
+}
+
+/* BOUTON DÉSACTIVÉ */
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.footer-info {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #666;
+}
+
+/* MOBILE */
+@media (max-width: 900px) {
+  .main-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .rules {
+    position: relative;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-content">
+    <div>
+      <h1>pronosell</h1>
+      <p>Défiez nos pronostiques</p>
+    </div>
+    <nav>
+      <a href="#accueil">Accueil</a>
+      <a href="#contact">Contact</a>
+      <a href="#regles">Règles</a>
+    </nav>
+  </div>
+</header>
+
+<div class="main-layout">
+
+  <!-- COLONNE GAUCHE -->
+  <div class="rules" id="regles">
+
+    <div class="rules-block">
+      <div class="rules-header">
+        <h3>Comment ça marche ?</h3>
+        <button class="toggle-btn" onclick="toggleRules(this)">Ouvrir</button>
+      </div>
+
+      <div class="rules-content">
+        <p>Nous publions un pronostic avec une cote que <strong>nous définissons nous-mêmes</strong>.</p>
+        <p>Vous participez <strong>CONTRE nous</strong>.</p>
+
+        <ul>
+          <li>Si notre pronostic est correct → nous conservons votre mise</li>
+          <li>Si notre pronostic est faux → nous remboursons votre mise × la cote</li>
+        </ul>
+
+        <p><strong>Ce n’est pas un site de paris</strong>.</p>
+
+        <div class="extra-info">
+          <p><strong>Groupe Telegram :</strong><br>t.me/pronosell</p>
+          <p><strong>Email :</strong><br>contact@pronosell.com</p>
+          <p><strong>WhatsApp :</strong><br>+237 658 592 731</p>
+          <p><strong>Transparence :</strong><br>Remboursements manuels après vérification.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="rules-block">
+      <div class="rules-header">
+        <h3>Comment participer ?</h3>
+        <button class="toggle-btn" onclick="toggleRules(this)">Ouvrir</button>
+      </div>
+
+      <div class="rules-content">
+        <ol>
+          <li>Choisissez un pronostic</li>
+          <li>Entrez votre mise et vos contacts</li>
+          <li>Cliquez sur <strong>Participer</strong></li>
+          <li>Payez puis cliquez sur <strong>J’ai payé</strong></li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- COLONNE DROITE -->
+  <div class="pronos-grid">
+
+    <div class="prono">
+      <h3>🇫🇷 Real Madrid vs FC Barcelone</h3>
+      <p><strong>Date :</strong> 01.01.2020, 01:00</p>
+      <p><strong>Notre pronostic :</strong> Victoire Real Madrid</p>
+      <p><strong>Cote proposée :</strong> 2.4</p>
+      <p><strong>Mise autorisée :</strong> 5 € – 20 €</p>
+
+      <label>Votre mise (€)</label>
+      <input type="number" min="5" max="20" value="5" oninput="calculer(this, 2.4)">
+      <div class="result">Gain potentiel : 12 €</div>
+      <div class="error"></div>
+
+
+      <label>Votre email</label>
+      <input type="email">
+      <div class="error"></div>
+
+
+      <label>Votre numéro Whatsapp</label>
+      <input type="tel">
+      <div class="error"></div>
+
+
+      <button onclick="participer(this)">Participer contre ce pronostic</button>
+      <button class="btn-paid" onclick="jaiPaye(this)" disabled>J’ai payé</button>
+
+    </div>
+
+    <div class="prono">
+      <h3>🇫🇷 PSG vs Marseille</h3>
+      <p><strong>Date :</strong> 01.01.2020, 01:00</p>
+      <p><strong>Notre pronostic :</strong> +2.5 buts</p>
+      <p><strong>Cote proposée :</strong> 1.9</p>
+      <p><strong>Mise autorisée :</strong> 10 € – 30 €</p>
+
+      <label>Votre mise (€)</label>
+      <input type="number" min="10" max="30" value="10" oninput="calculer(this, 1.9)">
+      <div class="result">Gain potentiel : 19 €</div>
+      <div class="error"></div>
+
+
+      <label>Votre email</label>
+      <input type="email">
+      <div class="error"></div>
+
+
+      <label>Votre numéro Whatsapp</label>
+      <input type="tel">
+      <div class="error"></div>
+
+
+      <button onclick="participer(this)">Participer contre ce pronostic</button>
+      <button class="btn-paid" onclick="jaiPaye(this)" disabled>J’ai payé</button>
+
+    </div>
+
+    <div class="prono">
+        <h3>🇫🇷 Real Madrid vs FC Barcelone</h3>
+        <p><strong>Date :</strong> 01.01.2020, 01:00</p>
+        <p><strong>Notre pronostic :</strong> Victoire Real Madrid</p>
+        <p><strong>Cote proposée :</strong> 2.4</p>
+        <p><strong>Mise autorisée :</strong> 5 € – 20 €</p>
+        <div class="error"></div>
+
+  
+        <label>Votre mise (€)</label>
+        <input type="number" min="5" max="20" value="5" oninput="calculer(this, 2.4)">
+        <div class="result">Gain potentiel : 12 €</div>
+        <div class="error"></div>
+
+  
+        <label>Votre email</label>
+        <input type="email">
+        <div class="error"></div>
+
+  
+        <label>Votre numéro Whatsapp</label>
+        <input type="tel">
+        <div class="error"></div>
+
+  
+        <button onclick="participer(this)">Participer contre ce pronostic</button>
+        <button class="btn-paid" onclick="jaiPaye(this)" disabled>J’ai payé</button>
+
+      </div>
+  
+      <div class="prono">
+        <h3>🇫🇷 PSG vs Marseille</h3>
+        <p><strong>Date :</strong> 01.01.2020, 01:00</p>
+        <p><strong>Notre pronostic :</strong> +2.5 buts</p>
+        <p><strong>Cote proposée :</strong> 1.9</p>
+        <p><strong>Mise autorisée :</strong> 10 € – 30 €</p>
+  
+        <label>Votre mise (€)</label>
+        <input type="number" min="10" max="30" value="10" oninput="calculer(this, 1.9)">
+        <div class="result">Gain potentiel : 19 €</div>
+        <div class="error"></div>
+
+  
+        <label>Votre email</label>
+        <input type="email">
+        <div class="error"></div>
+
+  
+        <label>Votre numéro Whatsapp</label>
+        <input type="tel">
+        <div class="error"></div>
+
+  
+        <button onclick="participer(this)">Participer contre ce pronostic</button>
+        <button class="btn-paid" onclick="jaiPaye(this)" disabled>J’ai payé</button>
+
+      </div>
+
+  </div>
+</div>
+
+<footer id="contact">
+    <div class="footer-content">
+  
+      <p class="footer-title">
+        © 2026 – Pronosell
+      </p>
+  
+      <p class="footer-links">
+        <a href="https://wa.me/237658592731" target="_blank">WhatsApp</a> |
+        <a href="mailto:contact@pronosell.com">Email</a> |
+        <a href="https://t.me/pronosell" target="_blank">Telegram</a>
+      </p>
+  
+      <p class="footer-info">
+        Plateforme de défis de pronostics publics.<br>
+        Paiements et remboursements effectués manuellement après vérification.
+      </p>
+  
+    </div>
+  </footer>
+  
+
+<script>
+function calculer(input, cote) {
+  const mise = parseFloat(input.value) || 0;
+  input.parentElement.querySelector(".result").innerText =
+    "Gain potentiel : " + (mise * cote).toFixed(2) + " €";
+}
+</script>
+
+<script>
+    function participer(btn) {
+      const prono = btn.closest(".prono");
+    
+      const miseInput = prono.querySelector('input[type="number"]');
+      const emailInput = prono.querySelector('input[type="email"]');
+      const telInput = prono.querySelector('input[type="tel"]');
+      const errors = prono.querySelectorAll(".error");
+      const payBtn = prono.querySelector(".btn-paid");
+    
+      // reset erreurs
+      errors.forEach(e => e.innerText = "");
+    
+      const mise = parseFloat(miseInput.value);
+      const min = parseFloat(miseInput.min);
+      const max = parseFloat(miseInput.max);
+      const email = emailInput.value.trim();
+      const tel = telInput.value.trim();
+    
+      let valid = true;
+    
+      /* 💰 VALIDATION MISE */
+      if (isNaN(mise) || mise < min || mise > max) {
+        errors[0].innerText = "La mise doit être comprise entre " + min + " € et " + max + " €.";
+        valid = false;
+      }
+    
+      /* 📧 VALIDATION EMAIL */
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        errors[1].innerText = "Adresse email invalide.";
+        valid = false;
+      }
+    
+      /* 📞 VALIDATION WHATSAPP (indicatif obligatoire) */
+      const phoneRegex = /^\+[1-9][0-9]{7,14}$/;
+      if (!phoneRegex.test(tel)) {
+        errors[2].innerText = "Numéro WhatsApp invalide. Exemple : +237658592731";
+        valid = false;
+      }
+    
+      if (!valid) return;
+    
+      // ✅ Validation OK
+      prono.dataset.participation = "ok";
+      payBtn.disabled = false;
+    
+      alert("Participation enregistrée. Effectuez le paiement puis cliquez sur « J’ai payé ».");
+    }
+    </script>
+    
+    
+    
+
+<script>
+function toggleRules(btn) {
+  const currentBlock = btn.closest(".rules-block");
+  const currentContent = currentBlock.querySelector(".rules-content");
+  const allBlocks = document.querySelectorAll(".rules-block");
+
+  allBlocks.forEach(block => {
+    const content = block.querySelector(".rules-content");
+    const button = block.querySelector(".toggle-btn");
+
+    if (block !== currentBlock) {
+      content.style.display = "none";
+      button.innerText = "Ouvrir";
+    }
+  });
+
+  if (currentContent.style.display === "block") {
+    currentContent.style.display = "none";
+    btn.innerText = "Ouvrir";
+  } else {
+    currentContent.style.display = "block";
+    btn.innerText = "Fermer";
+  }
+}
+</script>
+
+</body>
+</html>
